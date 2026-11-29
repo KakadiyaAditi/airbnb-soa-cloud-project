@@ -1050,3 +1050,248 @@ footer .brand {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================
+   HAVENSTAY AUTHENTICATION AND ACCOUNT
+   ========================================================== */
+#auth-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+#auth-nav a {
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+#auth-nav .auth-nav-signup {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 9px 15px;
+}
+
+#auth-nav button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#auth-nav button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.auth-page {
+  min-height: 65vh;
+  display: grid;
+  place-items: center;
+  padding: 64px 20px;
+}
+
+.auth-card {
+  width: min(100%, 470px);
+  padding: clamp(26px, 5vw, 44px);
+  border: 1px solid var(--line, #e7e2dc);
+  border-radius: 22px;
+  background: var(--surface, #fff);
+  box-shadow: 0 18px 55px rgba(30, 25, 20, 0.07);
+}
+
+.auth-card h1,
+.account-heading h1 {
+  margin: 12px 0;
+  letter-spacing: -0.04em;
+}
+
+.auth-intro,
+.account-heading p {
+  color: var(--muted, #777);
+  line-height: 1.65;
+}
+
+.auth-form {
+  display: grid;
+  gap: 11px;
+  margin-top: 28px;
+}
+
+.auth-form label {
+  margin-top: 7px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #ddd);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.auth-form input:focus {
+  outline: 2px solid var(--accent, #a77b55);
+  outline-offset: 2px;
+}
+
+.auth-error {
+  min-height: 20px;
+  margin: 4px 0 0;
+  color: #a33b32;
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.auth-switch a {
+  font-weight: 700;
+}
+
+.account-page {
+  width: min(100% - 40px, 1000px);
+  margin: 0 auto;
+  padding: 58px 0 90px;
+}
+
+.account-heading {
+  margin-bottom: 30px;
+}
+
+.account-profile {
+  padding: 22px 25px;
+  border: 1px solid var(--line, #e7e2dc);
+  border-radius: 16px;
+  margin-bottom: 46px;
+}
+
+.account-profile > div {
+  display: grid;
+  gap: 5px;
+}
+
+.account-profile-label {
+  margin-bottom: 5px;
+  color: var(--muted, #777);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.account-profile strong {
+  font-size: 1.1rem;
+}
+
+.account-profile span:last-child {
+  color: var(--muted, #777);
+}
+
+.account-bookings-heading {
+  margin-bottom: 18px;
+}
+
+.account-bookings-heading h2 {
+  margin: 7px 0;
+}
+
+.account-booking-list {
+  display: grid;
+  gap: 14px;
+}
+
+.account-booking {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 23px;
+  border: 1px solid var(--line, #e7e2dc);
+  border-radius: 16px;
+}
+
+.account-booking h3 {
+  margin: 10px 0 5px;
+}
+
+.account-booking p {
+  margin: 5px 0;
+  color: var(--muted, #777);
+}
+
+.account-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--soft, #f2eee8);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.account-dates {
+  font-weight: 600;
+}
+
+.account-reference {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.account-booking-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  text-align: right;
+}
+
+.account-booking-side strong {
+  font-size: 1.12rem;
+}
+
+.account-empty {
+  padding: 35px;
+  border: 1px dashed var(--line, #ddd);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.account-empty p {
+  color: var(--muted, #777);
+}
+
+@media (max-width: 760px) {
+  #auth-nav {
+    margin: 12px 0 0;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .account-page {
+    width: min(100% - 30px, 1000px);
+    padding-top: 36px;
+  }
+
+  .account-booking {
+    flex-direction: column;
+  }
+
+  .account-booking-side {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+}

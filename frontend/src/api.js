@@ -1,4 +1,4 @@
-import { withPhotoAssets } from "./photos.js";
+﻿import { withPhotoAssets } from "./photos.js";
 
 export class ApiError extends Error {
   constructor(status, error) {
@@ -25,6 +25,13 @@ function normalizeData(value) {
   return result;
 }
 
+function getSessionToken() {
+  try {
+    return globalThis.sessionStorage?.getItem("havenstay-token") || "";
+  } catch {
+    return "";
+  }
+}
 export function createApi(
   base = "http://localhost:5000",
   fetcher = globalThis.fetch,
@@ -41,6 +48,7 @@ export function createApi(
         ...options,
         headers: {
           ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(getSessionToken() ? { Authorization: `Bearer ${getSessionToken()}` } : {}),
           ...options.headers,
         },
         signal,
@@ -161,6 +169,22 @@ export function createApi(
   }
 
   return {
+    register: (details) =>
+      request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(details),
+      }),
+    login: (details) =>
+      request("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(details),
+      }),
+    me: () => request("/api/auth/me"),
+    myBookings: () => request("/api/auth/bookings"),
+    logout: () =>
+      request("/api/auth/logout", {
+        method: "POST",
+      }),
     managerBookings,
     managerStatus: (token, id, bookingStatus) =>
       request(`/api/admin/bookings/${encodeURIComponent(id)}/status`, {
@@ -191,3 +215,7 @@ export function createApi(
       }),
   };
 }
+
+
+
+

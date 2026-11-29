@@ -1,4 +1,4 @@
-import "./style.css";
+﻿import "./style.css";
 import "./airbnb.css";
 import "./experience.css";
 import "./havenstay.css";
@@ -530,6 +530,263 @@ async function booking(id, version) {
   };
 }
 
+
+// ============================================================
+// HAVENSTAY ACCOUNT AUTHENTICATION
+// ============================================================
+let currentUser = null;
+let authChecked = false;
+
+function getAuthToken() {
+  try {
+    return sessionStorage.getItem("havenstay-token");
+  } catch {
+    return null;
+  }
+}
+
+function saveAuthToken(token) {
+  try {
+    sessionStorage.setItem("havenstay-token", token);
+  } catch {
+    throw new Error("Your browser could not save the session. Please enable session storage.");
+  }
+}
+
+function clearAuthToken() {
+  try {
+    sessionStorage.removeItem("havenstay-token");
+  } catch {}
+}
+
+function renderAuthNav() {
+  const slot = document.querySelector("#auth-nav");
+  if (!slot) return;
+
+  if (currentUser) {
+    slot.innerHTML = `
+      <a class="auth-nav-account" href="#/account">My account</a>
+      <button class="auth-nav-logout" id="logout-button" type="button">Log out</button>
+    `;
+  } else {
+    slot.innerHTML = `
+      <a class="auth-nav-login" href="#/login">Log in</a>
+      <a class="auth-nav-signup" href="#/signup">Sign up</a>
+    `;
+  }
+}
+
+async function refreshCurrentUser(force = false) {
+  if (authChecked && !force) return;
+
+  authChecked = true;
+  if (!getAuthToken()) {
+    currentUser = null;
+    renderAuthNav();
+    return;
+  }
+
+  try {
+    const result = await api.me();
+    currentUser = result.data;
+  } catch {
+    clearAuthToken();
+    currentUser = null;
+  }
+
+  renderAuthNav();
+}
+
+function authPage(mode = "login") {
+  const signup = mode === "signup";
+
+  main.innerHTML = `
+    <section class="auth-page">
+      <div class="auth-card">
+        <span class="eyebrow">WELCOME TO HAVENSTAY</span>
+        <h1>${signup ? "Create your account" : "Welcome back"}</h1>
+        <p class="auth-intro">
+          ${signup
+            ? "Create an account to keep your stays and booking requests together."
+            : "Log in to view your account and booking history."}
+        </p>
+
+        <form id="auth-form" class="auth-form">
+          ${signup ? `
+            <label for="auth-name">Full name</label>
+            <input id="auth-name" name="name" type="text"
+              autocomplete="name" minlength="2" maxlength="100"
+              placeholder="Your full name" required>
+          ` : ""}
+
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" name="email" type="email"
+            autocomplete="email" maxlength="254"
+            placeholder="you@example.com" required>
+
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password"
+            autocomplete="${signup ? "new-password" : "current-password"}"
+            minlength="8" maxlength="72"
+            placeholder="${signup ? "At least 8 characters" : "Your password"}" required>
+
+          <p id="auth-error" class="auth-error" role="alert"></p>
+          <button class="primary full" id="auth-submit" type="submit">
+            ${signup ? "Create account" : "Log in"} ↗
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          ${signup
+            ? 'Already have an account? <a href="#/login">Log in</a>'
+            : 'New to HavenStay? <a href="#/signup">Create an account</a>'}
+        </p>
+      </div>
+    </section>
+  `;
+
+  const form = document.querySelector("#auth-form");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.querySelector("#auth-submit");
+    const errorBox = document.querySelector("#auth-error");
+    const formData = new FormData(form);
+    const details = Object.fromEntries(formData.entries());
+
+    button.disabled = true;
+    button.textContent = signup ? "Creating account…" : "Logging in…";
+    errorBox.textContent = "";
+
+    try {
+      const result = signup
+        ? await api.register(details)
+        : await api.login(details);
+
+      saveAuthToken(result.data.token);
+      currentUser = result.data.user;
+      authChecked = true;
+      renderAuthNav();
+      location.hash = "#/account";
+    } catch (error) {
+      errorBox.textContent = error.message || "Something went wrong. Please try again.";
+      button.disabled = false;
+      button.textContent = signup ? "Create account ↗" : "Log in ↗";
+    }
+  });
+}
+
+async function accountPage(version) {
+  if (!currentUser) {
+    location.hash = "#/login";
+    return;
+  }
+
+  main.innerHTML = `
+    <section class="account-page">
+      <div class="account-heading">
+        <span class="eyebrow">YOUR HAVENSTAY</span>
+        <h1>My account</h1>
+        <p>Welcome, ${e(currentUser.name)}. Your stays, all in one place.</p>
+      </div>
+      <div class="account-profile">
+        <div>
+          <span class="account-profile-label">ACCOUNT DETAILS</span>
+          <strong>${e(currentUser.name)}</strong>
+          <span>${e(currentUser.email)}</span>
+        </div>
+      </div>
+      <div class="account-bookings-heading">
+        <div>
+          <span class="eyebrow">YOUR TRAVEL HISTORY</span>
+          <h2>My bookings</h2>
+        </div>
+      </div>
+      <div id="account-bookings" aria-live="polite">
+        <p>Loading your bookings…</p>
+      </div>
+    </section>
+  `;
+
+  try {
+    const result = await api.myBookings();
+    if (version !== routeVersion) return;
+
+    const bookings = result.data || [];
+    const target = document.querySelector("#account-bookings");
+    if (!target) return;
+
+    if (!bookings.length) {
+      target.innerHTML = `
+        <div class="account-empty">
+          <h3>Your next getaway starts here.</h3>
+          <p>You have no bookings linked to this account yet.</p>
+          <a class="primary" href="#/">Explore stays ↗</a>
+        </div>
+      `;
+      return;
+    }
+
+    target.innerHTML = `
+      <div class="account-booking-list">
+        ${bookings.map((booking) => {
+          const stay = booking.listing || {};
+          const title = stay.title || "Your HavenStay booking";
+          const place = [stay.city, stay.country].filter(Boolean).join(", ");
+          return `
+            <article class="account-booking">
+              <div class="account-booking-main">
+                <span class="account-status">${e(booking.bookingStatus || "Pending")}</span>
+                <h3>${e(title)}</h3>
+                ${place ? `<p>${e(place)}</p>` : ""}
+                <p class="account-dates">
+                  ${e(booking.checkInDate || "")} → ${e(booking.checkOutDate || "")}
+                </p>
+                <p class="account-reference">Booking reference: ${e(booking._id || "")}</p>
+              </div>
+              <div class="account-booking-side">
+                <strong>${price(booking.totalPrice || 0)}</strong>
+                <a class="text-link" href="#/booking/${encodeURIComponent(booking._id || "")}">
+                  View booking →
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } catch (error) {
+    if (version !== routeVersion) return;
+    const target = document.querySelector("#account-bookings");
+    if (target) {
+      target.innerHTML = `
+        <div class="account-empty">
+          <p>${e(error.message || "We could not load your bookings.")}</p>
+          <button class="secondary" id="retry-account" type="button">Try again</button>
+        </div>
+      `;
+      document.querySelector("#retry-account")?.addEventListener("click", () => accountPage(version));
+    }
+  }
+}
+
+document.querySelector("#auth-nav")?.addEventListener("click", async (event) => {
+  if (!event.target.closest("#logout-button")) return;
+
+  const button = event.target.closest("#logout-button");
+  button.disabled = true;
+
+  try {
+    await api.logout();
+  } catch {}
+
+  clearAuthToken();
+  currentUser = null;
+  authChecked = true;
+  renderAuthNav();
+  location.hash = "#/";
+});
+
 async function route() {
   const previous = document.querySelector("#search");
   if (previous) {
@@ -679,3 +936,4 @@ document.addEventListener(
 );
 bindCollections();
 route();
+

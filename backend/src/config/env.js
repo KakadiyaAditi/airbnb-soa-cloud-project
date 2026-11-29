@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Centralised configuration. All values come from environment variables
  * (loaded from backend/.env in development) so that no secrets live in code.
  */
@@ -27,6 +27,7 @@ module.exports = {
   mongoUri,
   corsOrigins,
   adminToken: process.env.ADMIN_API_TOKEN || '',
+  jwtSecret: process.env.JWT_SECRET || '',
   metricsEnabled: process.env.METRICS_ENABLED === 'true',
   metricsEnvironment: process.env.METRICS_ENVIRONMENT || nodeEnv,
   loadTestingAllowed:
@@ -37,3 +38,4 @@ module.exports = {
     Math.min(100, Number.parseInt(process.env.MONGO_MAX_POOL_SIZE || '20', 10) || 20)
   ),
 };
+

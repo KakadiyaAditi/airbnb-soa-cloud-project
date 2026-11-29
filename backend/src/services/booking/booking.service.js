@@ -1,4 +1,4 @@
-/**
+﻿/**
  * BOOKING SERVICE
  * Creates and manages bookings. Before accepting a booking it:
  *   1. validates the request (validators/booking.validator.js),
@@ -88,16 +88,16 @@ async function replay(keyHash, fingerprint) {
 async function createBooking(input, { idempotencyKey } = {}) {
   const { listingId, guestName, guestEmail, numberOfGuests, checkIn, checkOut, nights } = input;
   const keyHash = idempotencyKey ? hash(idempotencyKey) : undefined;
-  const fingerprint = hash(
-    JSON.stringify([
-      listingId.toLowerCase(),
-      guestName,
-      guestEmail,
-      numberOfGuests,
-      toDateString(checkIn),
-      toDateString(checkOut),
-    ])
-  );
+  const fingerprintFields = [
+    listingId.toLowerCase(),
+    guestName,
+    guestEmail,
+    numberOfGuests,
+    ...(input.userId ? [input.userId] : []),
+    toDateString(checkIn),
+    toDateString(checkOut),
+  ];
+  const fingerprint = hash(JSON.stringify(fingerprintFields));
   const previous = await replay(keyHash, fingerprint);
   if (previous) return previous;
   if (checkIn < todayUtc())
@@ -142,6 +142,7 @@ async function createBooking(input, { idempotencyKey } = {}) {
             listingId: listing._id,
             guestName,
             guestEmail,
+            ...(input.userId ? { userId: input.userId } : {}),
             checkInDate: checkIn,
             checkOutDate: checkOut,
             numberOfGuests,
@@ -250,3 +251,8 @@ module.exports = {
   formatBooking,
   listBookings,
 };
+
+
+
+
+

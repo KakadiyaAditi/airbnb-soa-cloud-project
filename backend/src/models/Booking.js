@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 
 const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Cancelled'];
 // Bookings in these statuses hold the dates; Cancelled bookings release them.
@@ -7,6 +7,7 @@ const ACTIVE_STATUSES = ['Pending', 'Confirmed'];
 const bookingSchema = new mongoose.Schema(
   {
     listingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Listing', required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     guestName: {
       type: String,
       required: [true, 'guestName is required'],
@@ -46,6 +47,7 @@ bookingSchema.pre('validate', function checkDates() {
 // Supports the overlap query used by the Availability Service.
 bookingSchema.index({ listingId: 1, bookingStatus: 1, checkInDate: 1, checkOutDate: 1 });
 bookingSchema.index({ guestEmail: 1, createdAt: -1 });
+bookingSchema.index({ userId: 1, createdAt: -1 });
 // Retain replay records with their bookings; no TTL can silently permit duplicate intent.
 bookingSchema.index({ idempotencyKeyHash: 1 }, { unique: true, sparse: true });
 
@@ -54,3 +56,4 @@ const Booking = mongoose.model('Booking', bookingSchema);
 module.exports = Booking;
 module.exports.BOOKING_STATUSES = BOOKING_STATUSES;
 module.exports.ACTIVE_STATUSES = ACTIVE_STATUSES;
+

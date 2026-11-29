@@ -1,4 +1,4 @@
-const bookingService = require('../services/booking/booking.service');
+﻿const bookingService = require('../services/booking/booking.service');
 const { validateCreateBooking, validateStatusUpdate } = require('../validators/booking.validator');
 const { sendSuccess } = require('../utils/response');
 const { getPagination } = require('../utils/pagination');
@@ -24,7 +24,7 @@ async function createBooking(req, res) {
   // A completed intent can be replayed after its dates have passed. New past-date
   // writes are still rejected by the service after checking the replay record.
   const input = validateCreateBooking(req.body, { allowPast: !!idempotencyKey });
-  const booking = await bookingService.createBooking(input, { idempotencyKey });
+  const booking = await bookingService.createBooking({ ...input, userId: req.user?.id }, { idempotencyKey });
   sendSuccess(res, booking, { status: 201 });
 }
 
@@ -40,3 +40,4 @@ async function updateBookingStatus(req, res) {
 }
 
 module.exports = { createBooking, getBookingById, updateBookingStatus, listBookings };
+

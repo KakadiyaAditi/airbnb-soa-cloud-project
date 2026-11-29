@@ -1,13 +1,21 @@
-/**
+﻿/**
  * API gateway-style router: each service gets its own URL prefix.
- * Express 5 forwards errors thrown in async handlers to the error handler.
  */
 const express = require('express');
 const listing = require('../controllers/listing.controller');
 const search = require('../controllers/search.controller');
 const availability = require('../controllers/availability.controller');
 const booking = require('../controllers/booking.controller');
+const auth = require('../controllers/auth.controller');
 const requireAdmin = require('../middleware/requireAdmin');
+const { authenticate, optionalAuthenticate } = require('../middleware/auth');
+
+const authRouter = express.Router();
+authRouter.post('/register', auth.register);
+authRouter.post('/login', auth.login);
+authRouter.get('/me', authenticate, auth.me);
+authRouter.get('/bookings', authenticate, auth.myBookings);
+authRouter.post('/logout', authenticate, auth.logout);
 
 const listingRouter = express.Router();
 listingRouter.get('/', listing.getListings);
@@ -22,7 +30,7 @@ availabilityRouter.get('/', availability.checkAvailability);
 availabilityRouter.get('/:listingId/bookings', availability.getActiveBookings);
 
 const bookingRouter = express.Router();
-bookingRouter.post('/', booking.createBooking);
+bookingRouter.post('/', optionalAuthenticate, booking.createBooking);
 bookingRouter.get('/:id', booking.getBookingById);
 bookingRouter.patch(
   '/:id/status',
@@ -37,6 +45,7 @@ adminRouter.get('/bookings', booking.listBookings);
 adminRouter.patch('/bookings/:id/status', booking.updateBookingStatus);
 
 const apiRouter = express.Router();
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/listings', listingRouter);
 apiRouter.use('/search', searchRouter);
 apiRouter.use('/availability', availabilityRouter);
