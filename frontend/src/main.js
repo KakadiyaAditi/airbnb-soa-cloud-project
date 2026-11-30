@@ -1,4 +1,4 @@
-﻿import "./style.css";
+import "./style.css";
 import "./airbnb.css";
 import "./experience.css";
 import "./havenstay.css";
@@ -844,6 +844,9 @@ async function route() {
     else if (path.startsWith("/booking/"))
       await booking(path.split("/")[2], version);
     else if (path === "/booking") lookup();
+    else if (path === "/login") authPage("login");
+    else if (path === "/signup") authPage("signup");
+    else if (path === "/account") await accountPage(version);
     else
       main.innerHTML =
         '<div class="page-message"><h1>This page wandered off.</h1><a href="#/">Back to all stays</a></div>';
@@ -935,5 +938,5 @@ document.addEventListener(
   true,
 );
 bindCollections();
-route();
+refreshCurrentUser().finally(() => route());
 
