@@ -223,3 +223,5 @@ Historical test counts and results are recorded in the project documentation; th
 
 **Project:** StayFinder — Airbnb-inspired SOA and cloud-computing application
 **AWS region used for the serverless demo:** `ap-south-1` (Mumbai)
+
+http://stayfinder-frontend-541165756574-1117143459.s3-website.ap-south-1.amazonaws.com
